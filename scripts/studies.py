@@ -107,7 +107,7 @@ def noise(p2s=(0.0, 1e-3, 1e-2)):
 
 def noise_curves(name="rabi", p2s=(0.0, 1e-3, 1e-2), seed=0):
     """Predicted curves for the noise figure: circuits trained at p2 = 0 and 1e-2,
-    each run at every noise level.  -> results/study_noise_curves.npz"""
+    each run at every noise level.  -> results/study_noise_curves[_<name>].npz"""
     from qoqpinn.circuits import make_model
     from qoqpinn.solver import read_out, solve
     p = PROBLEMS[name]
@@ -122,7 +122,7 @@ def noise_curves(name="rabi", p2s=(0.0, 1e-3, 1e-2), seed=0):
             store[f"train{p_train:g}__eval{p_eval:g}"] = u
             print(f"train {p_train:g} eval {p_eval:g}: rel-L2 "
                   f"{np.linalg.norm(u - r['exact']) / np.linalg.norm(r['exact']):.2e}", flush=True)
-    np.savez(RESULTS / "study_noise_curves.npz", **store)
+    np.savez(RESULTS / ("study_noise_curves.npz" if name == "rabi" else f"study_noise_curves_{name}.npz"), **store)
 
 
 def gradvar(n_draws=200):
@@ -317,6 +317,7 @@ def plot():
         noise_figure()
     if (RESULTS / "study_noise_curves.npz").exists():
         noise_curves_figure()
+        noise_curves_all_figure()
     if (RESULTS / "study_gradvar.csv").exists():
         gradvar_figure()
     if (RESULTS / "study_depth.csv").exists():
@@ -498,10 +499,39 @@ def noise_curves_figure():
             ax.plot(t, u, color=c, ls=ls, lw=1.5, label=f"{lab} (error {_fmt(err(u))})")
         ax.set_title(title, fontsize=8)
         ax.set_xlabel("t")
-        ax.legend(fontsize=6.5, loc="upper left")
+        ax.set_ylim(-0.12, 1.75)
+        ax.legend(fontsize=6.5, loc="upper center", ncol=1, frameon=False)
     axes[0].set_ylabel("Rabi $P(t)$")
     fig.tight_layout()
     save(fig, "fig_study_noise_curves")
+
+
+def noise_curves_all_figure():
+    """All seven optics ODEs on a noisy device (p2 = 1e-2): circuit trained without noise
+    vs trained with the same noise."""
+    fig, axes = plt.subplots(2, 4, figsize=(8.6, 4.4))
+    for ax, name in zip(axes.flat, OPTICS):
+        f = RESULTS / ("study_noise_curves.npz" if name == "rabi" else f"study_noise_curves_{name}.npz")
+        if not f.exists():
+            ax.set_visible(False)
+            continue
+        st = np.load(f)
+        t, ex = st["t"], st["exact"]
+        err = lambda u: np.linalg.norm(u - ex) / np.linalg.norm(ex)
+        u0, u1 = st["train0__eval0.01"], st["train0.01__eval0.01"]
+        ax.plot(t, ex, color=INK, lw=2.4, alpha=0.3, label="exact")
+        ax.plot(t, u0, color=SERIES[1], lw=1.3, ls="--", label="trained without noise")
+        ax.plot(t, u1, color=SERIES[0], lw=1.3, label="trained with noise")
+        lo, hi = ex.min(), ex.max()
+        pad = 0.25 * (hi - lo)
+        ax.set_ylim(lo - pad, hi + pad)
+        ax.set_title(f"{PROBLEMS[name]['label']}\nerror {_fmt(err(u0))} $\\to$ {_fmt(err(u1))}", fontsize=7.5)
+        ax.tick_params(labelsize=7)
+    axes.flat[-1].axis("off")
+    h, l = axes.flat[0].get_legend_handles_labels()
+    axes.flat[-1].legend(h, l, loc="center", fontsize=8.5, title="device noise $p_2=10^{-2}$", title_fontsize=8.5)
+    fig.tight_layout()
+    save(fig, "fig_study_noise_all")
 
 
 def gradvar_figure():

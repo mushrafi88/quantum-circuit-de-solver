@@ -26,9 +26,16 @@
 \begin{document}
 \maketitle
 \begin{abstract}
-We study how parameterized quantum circuits can solve ordinary and partial differential equations within a physics-informed framework. The circuit output is a truncated Fourier series in its input, its derivatives follow exactly from the parameter-shift rule, and the equation and its conditions define the training loss. A four-qubit circuit built from M{\o}lmer--S{\o}rensen gates solves seven ODEs from quantum optics, reaching relative errors from $10^{-9}$ (Rabi oscillation) to $10^{-1}$. Changing one part of the circuit at a time shows that the input encoding has the largest effect: re-uploading the rescaled input reduces the error on the damped Rabi oscillation from $0.11$ to $3\times10^{-4}$. Depolarizing gate noise squeezes the output, and training at the device's noise level restores the accuracy. With two re-uploaded inputs, the same approach solves the heat equation to $6\%$ relative error.
+We investigate the use of parameterized quantum circuits for solving ordinary and partial differential equations within a physics-informed framework. We examine how circuit architecture, input encoding, and quantum noise influence solution accuracy and trainability, testing the circuits on seven ordinary differential equations and on the heat equation PDE. The input encoding has the largest effect: rescaling and re-uploading the input improve the accuracy by up to three orders of magnitude. Depolarizing noise degrades the solution, but training at the device's noise level restores its accuracy.
 \end{abstract}
-\section{Project overview}\label{sec:overview}
+\section{Introduction}\label{sec:overview}
+Differential equations describe most of physics, but few have closed-form
+solutions, and grid-based solvers grow quickly in cost with dimension.
+Physics-informed neural networks avoid grids by training a function to satisfy
+the equation directly~\cite{raissi2019}. Parameterized quantum circuits can play
+the same role: their output is a smooth, trainable function of the input, and
+its derivatives can be measured on the device itself.
+
 This project studies how parameterized quantum circuits can be used as trainable
 function approximators for solving ordinary and partial differential equations
 within a physics-informed framework~\cite{raissi2019,cerezo2021vqa}.
@@ -41,6 +48,12 @@ Recent work has developed this idea with trainable embeddings~\cite{teqpinn2025}
 formulations for multivariable partial differential equations~\cite{panichi2026},
 and Lagrange-polynomial encodings~\cite{hunout2025}. The learned solutions are
 compared with known analytical or reference solutions.
+
+In this project we build a four-qubit circuit from M{\o}lmer--S{\o}rensen gates,
+which are native to trapped ions, and apply it to seven ordinary differential
+equations and the heat equation. We then change one part of the circuit at a
+time (the input encoding, the gates, and gate noise) to see which choices
+control the accuracy.
 
 Section~\ref{sec:theory} sets out the method and the circuit, Sec.~\ref{sec:results} applies it to seven ODEs from quantum optics, Sec.~\ref{sec:encoding} shows how the input encoding limits what the circuit can learn, Sec.~\ref{sec:noise} adds gate noise, Sec.~\ref{sec:pde} extends the method to the heat equation, and Sec.~\ref{sec:conclusion} concludes. The appendices compare other circuit architectures, depth, rotation gates and entanglers, and benchmarks from the literature.
 
@@ -184,7 +197,7 @@ For one qubit, $R_Y(x)\ket0=\cos\frac x2\ket0+\sin\frac x2\ket1$ and $\langle Z\
  f(x;\boldsymbol\theta)=\sum_{\omega\in\Omega}a_\omega(\boldsymbol\theta)\,e^{i\omega x},\qquad
  \Omega=\Bigl\{\textstyle\sum_w c_w m_w:\ m_w\in\{-K,\dots,K\}\Bigr\},
 \end{equation}
-where $K$ is the number of times the input is uploaded. The encoding decides which frequencies exist; training only sets the coefficients $a_\omega$. We compare four encodings on the same circuit body (Table~\ref{tab:encodings}, Fig.~\ref{fig:spectrum}).
+where $K$ is the number of times the input is uploaded. The encoding decides which frequencies exist; training only sets the coefficients $a_\omega$. We compare four encodings on the same circuit body (Table~\ref{tab:encodings}, Figs.~\ref{fig:reupload} and~\ref{fig:spectrum}).
 \begin{table}[htbp]
 \centering\small
 \renewcommand{\arraystretch}{1.4}
@@ -203,6 +216,12 @@ Chebyshev~\cite{kyriienko2021} & $R_Y(2\arccos y)$, $y=0.95\,\tilde x/(\pi/2)$ &
 \end{table}
 \begin{figure}[htbp]
 \centering
+\includegraphics[width=0.85\linewidth]{diagrams/encode_compare.pdf}
+\caption{Encoding once versus re-uploading, with the three MS layers drawn out (each block: Rot on every qubit and the $XX$ chain). Both circuits have the same 45 weights; re-uploading feeds the input again before every layer, which raises the available frequencies from $0..4$ to $0..12$.}
+\label{fig:reupload}
+\end{figure}
+\begin{figure}[htbp]
+\centering
 \includegraphics[width=0.7\linewidth]{figures/fig_study_spectrum_short.pdf}
 \caption{Frequencies each encoding makes available (number at the right). Squares: frequencies in $\arccos y$.}
 \label{fig:spectrum}
@@ -219,11 +238,8 @@ Chebyshev~\cite{kyriienko2021} & $R_Y(2\arccos y)$, $y=0.95\,\tilde x/(\pi/2)$ &
 \caption{Damped Rabi oscillation with each encoding (lowest-training-loss seed) against the exact solution.}
 \label{fig:study-curves}
 \end{figure}
-\begin{itemize}
-\item The encoding has the largest effect of all parts: re-uploading takes damped Rabi from $0.11$ to $3\times10^{-4}$ and is best on three of four problems.
-\item Rescaling the input alone fixes damped Rabi ($0.11\to4\times10^{-4}$, Fig.~\ref{fig:study-curves}).
-\item Chebyshev polynomials do worse than waves on these oscillating problems.
-\end{itemize}
+
+The encoding has the largest effect of all parts: re-uploading takes damped Rabi from $0.11$ to $3\times10^{-4}$ and is best on three of four problems. On the otherhand, Chebyshev polynomials do worse than waves on these oscillating problems.
 
 \FloatBarrier
 \section{Noise}\label{sec:noise}
@@ -248,98 +264,70 @@ We use $p_2\in\{0,\,10^{-3},\,10^{-2}\}$, comparable to two-qubit error rates of
 \caption{Effect of noise on the Rabi solution. Left: a circuit trained without noise; on a noisy device ($p_2=10^{-2}$) the curve is squeezed toward the middle of its range. Right: a circuit trained with $p_2=10^{-2}$ in the loss; it is accurate on the noisy device and overshoots on a noise-free one.}
 \label{fig:noise-curves}
 \end{figure}
-\begin{itemize}
-\item Depolarizing noise pulls each qubit's state toward the maximally mixed state, so $\langle Z_0\rangle$ shrinks toward zero and the predicted curve is squeezed toward the middle of its range (Fig.~\ref{fig:noise-curves}, left). For Rabi the error grows from $10^{-8}$ to $5\times10^{-3}$ at $p_2=10^{-3}$ and $5\times10^{-2}$ at $p_2=10^{-2}$.
-\item Training at the device's noise level recovers the accuracy: $9\times10^{-9}$ at $p_2=10^{-3}$, $9\times10^{-7}$ at $p_2=10^{-2}$. The weights learn to stretch the output back out (Fig.~\ref{fig:noise-curves}, right).
-\item The compensation is specific to the noise level: a circuit trained at one $p_2$ and run at another is as poor as one trained without noise.
-\item Damped Rabi and the NLS soliton change by at most a factor of three: their error comes from the encoding, not from noise.
-\end{itemize}
+
+From the above we can see that training at the corresponding noise level restores accuracy since the optimized weights compensate for the noise-induced compression (\ref{fig:noise-curves}, right). This compensation is noise-level dependent, as circuits trained at one noise level and evaluated at another perform comparably to those trained without noise. 
+
+Figure~\ref{fig:noise-all} repeats this for all seven ODEs on a device with $p_2=10^{-2}$. For Rabi, photon decay, two-photon absorption, the Hermite--Gauss mode and the NLS soliton, training with the noise brings the error back to its noise-free value (e.g.\ Hermite--Gauss $7.9\times10^{-2}\to1.3\times10^{-2}$). Damped Rabi and the Kerr oscillator stay at $0.1$ and $0.3$ with or without noise: their error is set by the encoding (Sec.~\ref{sec:encoding}), not by the noise.
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\linewidth]{figures/fig_study_noise_all.pdf}
+\caption{All seven ODEs on a noisy device ($p_2=10^{-2}$): circuit trained without noise (dashed) and trained with the same noise (solid), seed 0. Panel titles give the relative $L^2$ error without $\to$ with noise-aware training.}
+\label{fig:noise-all}
+\end{figure}
+
 
 \FloatBarrier
 \FloatBarrier
 \FloatBarrier
+
+
 \section{PDE benchmark: the heat equation}\label{sec:pde}
-Heat equation of Panichi \emph{et al.}~\cite{panichi2026}:
+We solve the heat equation of Panichi \emph{et al.}~\cite{panichi2026},
 \begin{equation}
  T_t=0.3\,T_{xx},\qquad x\in[-\tfrac\pi2,\tfrac\pi2],\ t\in[0,0.5],\qquad
- T(x,0)=\tfrac12e^{-(x+\pi/8)^2/0.4},\quad T(\pm\tfrac\pi2,t)=0.
+ T(x,0)=T_0(x)=\tfrac12e^{-(x+\pi/8)^2/0.4},\quad T(\pm\tfrac\pi2,t)=0.
 \end{equation}
 
-This benchmark asks whether the circuit can improve its description of
-both the spatial profile and its evolution when given greater depth and a
-longer optimization budget. The four-qubit model encodes rescaled position
-and time before every layer, using $R_Y$ and $R_X$ rotations followed by the
-MS circuit body. Intuitively, the residual ties neighbouring time slices
-together: their change in time must agree with the spatial curvature of the
-predicted temperature field (Fig.~\ref{fig:heat-circuit}).
+\paragraph{Circuit.}
+The circuit has two inputs and uses the MS body: in each of $L=5$ layers, the inputs are encoded on every qubit, followed by Rot gates and the $XX$ chain (Fig.~\ref{fig:heat-circuit}); 4 qubits, 75 weights. The read-out $\langle Z_0\rangle$ is mapped to the temperature by $u(x,t)=\ell+a\,(1+\langle Z_0\rangle)$, Eq.~\eqref{eq:model}.
 \begin{figure}[htbp]
 \centering
 \includegraphics[width=0.75\linewidth]{diagrams/heat_circuit.pdf}
-\caption{Two-input circuit for the heat equation. The rescaled position $\tilde x$ and time $\tilde t$ enter as $R_Y(\tilde x)$ and $R_X(\tilde t)$ on every qubit before every layer, followed by the MS body (Rot and $XX$ chain); $L=5$ layers, 75 weights. The read-out $\langle Z_0\rangle$ is mapped to $u(x,t)$.}
+\caption{Two-input circuit for the heat equation: $R_Y(\tilde x)$ and $R_X(\tilde t)$ on every qubit before every layer, then Rot and the $XX$ chain; $L=5$, 75 weights. Only qubit 0 is measured.}
 \label{fig:heat-circuit}
 \end{figure}
 
-\paragraph{Feeding $x$ and $t$ into the circuit.}
-Both inputs are first rescaled to rotation angles in $[-\pi/2,\pi/2]$,
+\paragraph{Encoding.}
+Both inputs are rescaled to rotation angles in $[-\pi/2,\pi/2]$,
 \begin{equation}
  \tilde x=\pi\frac{x-x_0}{x_1-x_0}-\frac\pi2=x,\qquad
- \tilde t=\pi\frac{t-t_0}{t_1-t_0}-\frac\pi2=2\pi t-\frac\pi2 .
+ \tilde t=\pi\frac{t-t_0}{t_1-t_0}-\frac\pi2=2\pi t-\frac\pi2,
 \end{equation}
-They enter about two different axes, $R_Y(\tilde x)$ followed by $R_X(\tilde t)$ on every qubit. Two rotations about the same axis would simply add, $R_Y(\tilde x)R_Y(\tilde t)=R_Y(\tilde x+\tilde t)$, and the circuit could then only represent functions of $x+t$. With two axes, a single qubit already gives a genuine function of both variables:
-\begin{equation}
- R_X(\tilde t)\,R_Y(\tilde x)\ket0\quad\Rightarrow\quad\langle Z\rangle=\cos\tilde x\,\cos\tilde t .
-\end{equation}
-With four qubits and the inputs re-uploaded in all $L=5$ layers, each input appears in 20 gates, and the output is a two-dimensional Fourier series,
-\begin{equation}
- \langle Z_0\rangle=\sum_{\omega,\nu}a_{\omega\nu}(\boldsymbol\theta)\,e^{i(\omega\tilde x+\nu\tilde t)},\qquad |\omega|,|\nu|\le20,
-\end{equation}
-mapped to the temperature by $u(x,t)=\ell+a\,(1+\langle Z_0\rangle)$ with $a=(h-\ell)/2$ as in Eq.~\eqref{eq:model}.
+and enter about two different axes, $R_Y(\tilde x)$ then $R_X(\tilde t)$. Rotations about one axis would add, $R_Y(\tilde x)R_Y(\tilde t)=R_Y(\tilde x+\tilde t)$, and the circuit could only represent functions of $x+t$; with two axes a single qubit already gives $\langle Z\rangle=\cos\tilde x\cos\tilde t$.
 
-\paragraph{Taking $u_t$ and $u_{xx}$.}
-The temperature depends on $x$ and $t$ only through the gate angles $\phi_g$ in which they appear. By the chain rule,
+\paragraph{Training.}
+The derivatives $u_t$ and $u_{xx}$ follow from the chain rule through the gates in which $\tilde t$ and $\tilde x$ appear, each term by the parameter-shift rule, Eq.~\eqref{eq:ps} (automatic differentiation in our simulation). The loss is evaluated on $24\times12$ interior points, 40 initial points and $2\times12$ boundary points (Fig.~\ref{fig:heat-points}):
 \begin{equation}
- u_t=a\,\frac{d\tilde t}{dt}\sum_{g=1}^{20}\frac{\partial\langle Z_0\rangle}{\partial\phi_g}
-    =2\pi a\sum_{g}\frac{\partial\langle Z_0\rangle}{\partial\phi_g},\qquad
- u_{xx}=a\Bigl(\frac{d\tilde x}{dx}\Bigr)^2\sum_{g,h=1}^{20}\frac{\partial^2\langle Z_0\rangle}{\partial\phi_g\,\partial\phi_h},
+ \mathcal L=\underbrace{\frac1{288}\sum_{\rm interior}\bigl(u_t-0.3\,u_{xx}\bigr)^2}_{\text{equation}}
+ +10\Bigl[\underbrace{\frac1{40}\sum_{\rm initial}\bigl(u(x,0)-T_0(x)\bigr)^2}_{\text{initial condition}}
+ +\underbrace{\frac1{24}\sum_{\rm boundary}u(\pm\tfrac\pi2,t)^2}_{\text{boundary condition}}\Bigr].
 \end{equation}
-where $g$ runs over the $R_X(\tilde t)$ gates for $u_t$ and the $R_Y(\tilde x)$ gates for $u_{xx}$, and $d\tilde x/dx=1$ here. Each term follows exactly from the parameter-shift rule, Eq.~\eqref{eq:ps}. For the one-qubit example, $\tfrac12\cos\tilde x\,[\cos(\tilde t+\tfrac\pi2)-\cos(\tilde t-\tfrac\pi2)]=-\cos\tilde x\sin\tilde t=\partial_{\tilde t}\langle Z\rangle$. On hardware this costs about 800 circuit evaluations per collocation point (two per first-derivative term, up to four per second-derivative term); in our simulation the same derivatives are computed exactly by automatic differentiation of the state vector. The residual $u_t-0.3\,u_{xx}$ is then formed at every interior point.
-
-Training uses a $24\times12$ residual grid, 40 initial points and $2\times12$
-boundary points (Fig.~\ref{fig:heat-points}), with the loss
-\begin{equation}
- \mathcal L=\frac1{288}\sum_{\rm interior}\bigl(u_t-0.3\,u_{xx}\bigr)^2
- +10\Bigl[\frac1{40}\sum_{\rm initial}\bigl(u(x,0)-T_0(x)\bigr)^2
- +\frac1{24}\sum_{\rm boundary}u(\pm\tfrac\pi2,t)^2\Bigr],
-\end{equation}
-where $T_0$ is the initial pulse; the derivatives $u_t$ and $u_{xx}$ come from
-the circuit as in Sec.~\ref{sec:theory}. Optimization uses Adam at learning
-rate $0.01$.
+We train with Adam (learning rate 0.01, 6000 steps, three seeds).
 \begin{figure}[htbp]
 \centering
 \includegraphics[width=0.55\linewidth]{figures/fig_heat_points.pdf}
 \caption{Points where the heat-equation loss is evaluated, over the reference solution (grey).}
 \label{fig:heat-points}
 \end{figure}
-We evaluate the solution
-on an $81\times41$ space--time grid against an 80-mode Fourier-sine reference.
-Figure~\ref{fig:heat} shows the lowest-training-loss seed of the deeper,
-longer-trained configuration.
+
+\paragraph{Result.}
+Against an 80-mode Fourier-sine reference on an $81\times41$ grid, the median relative $L^2$ error is $0.061$ (seeds: $0.053$--$0.157$; with $L=3$ and 2000 steps, $0.106$). Figure~\ref{fig:heat} shows the lowest-training-loss seed.
 \begin{figure}[htbp]
 \centering
 \includegraphics[width=\linewidth]{figures/fig_main_heat.pdf}
-\caption{Heat-equation solution from the two-input MS circuit with four qubits, $L=5$, and 6000 training steps. Top: Fourier-sine reference, circuit prediction, and absolute error. Bottom: slices at four times and the training objective. The displayed seed has the lowest final recorded training loss among the three seeds for this configuration.}
+\caption{Heat equation, $L=5$, 6000 steps, lowest-training-loss seed. Top: reference, circuit prediction and absolute error. Bottom: slices at four times and the training loss.}
 \label{fig:heat}
 \end{figure}
-
-Increasing the depth from $L=3$ to $L=5$ and the training budget from 2000 to
-6000 steps reduces the median relative $L^2$ error from $0.106$ to $0.061$.
-The three errors for the latter configuration range from $0.053$ to $0.157$,
-so the improvement in the median still comes with appreciable variation
-between initializations. Since depth and training duration change together,
-this comparison establishes the benefit of the combined configuration; it
-does not isolate the effect of either change alone.
-
-\FloatBarrier
 
 \FloatBarrier
 \section{Conclusion}\label{sec:conclusion}

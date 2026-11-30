@@ -196,6 +196,16 @@ Example, our MS circuit: 4 qubits, $c_w=\pm1$, $K=1$ $\Rightarrow$ $\omega\in\{0
 $\Rightarrow$ The encoding decides \textbf{which} waves exist; training only decides \textbf{how much} of each.
 \end{frame}
 
+\begin{frame}{Encoding: re-uploading the input}
+\centering
+\includegraphics[width=0.68\textwidth]{diagrams/encode_compare.pdf}
+\vspace{0.6em}
+
+\raggedright
+Same gates, same number of weights (45). Only difference: $x$ enters before \emph{every} layer.\\[0.3em]
+Each upload adds another $\pm1$ per qubit: 4 qubits $\times$ 3 uploads $\Rightarrow$ frequencies up to 12 instead of 4.
+\end{frame}
+
 \begin{frame}{Encoding: what changes when we change it}
 \small Same circuit body; only how $x$ enters changes.
 Rescaling: $\tilde x=\pi\frac{x-x_0}{x_1-x_0}-\frac\pi2$ maps every window onto length $\pi$.
@@ -291,6 +301,15 @@ $\Rightarrow$ Median relative error $0.061$ over 3 seeds (3 layers, 2000 steps: 
 
 % ---------------------------------------------------------------- backup
 \appendix
+\begin{frame}{Backup: noise on all seven ODEs}
+\centering
+\includegraphics[width=0.85\textwidth]{figures/fig_study_noise_all.pdf}
+\vspace{0.4em}
+
+\raggedright\small
+Device noise $p_2=10^{-2}$. Training with the noise restores the noise-free accuracy on 5 of 7 (Rabi, photon decay, two-photon absorption, Hermite--Gauss, NLS). Damped Rabi and Kerr are limited by the encoding, not by noise.
+\end{frame}
+
 \begin{frame}{Backup: Circuit architecture: four families}
 \begin{columns}[t]
 \column{0.48\textwidth}

@@ -1,0 +1,25 @@
+\documentclass[border=4pt]{standalone}
+\usepackage{amsmath,amssymb,braket}
+\usepackage{tikz}
+\usetikzlibrary{quantikz2}
+% MS circuit, L = 3 layers drawn out: input encoded once (top) vs re-uploaded before every layer (bottom).
+\newcommand{\E}[1]{\gate[style={fill=orange!25}]{#1}}
+\newcommand{\B}{\gate[4]{\text{Rot}+XX}}
+\begin{document}
+\begin{tabular}{@{}l@{}}
+\textbf{Encode once} (baseline): $x$ enters only at the start \hfill frequencies $0..4$ (5)\\[2pt]
+\begin{quantikz}[row sep=0.18cm, column sep=0.3cm]
+\lstick{$\ket0$} & \E{R_Y(x)}  & \B & \B & \B & \meter{} \\
+\lstick{$\ket0$} & \E{R_Y(-x)} &    &    &    &          \\
+\lstick{$\ket0$} & \E{R_Y(x)}  &    &    &    &          \\
+\lstick{$\ket0$} & \E{R_Y(-x)} &    &    &    &
+\end{quantikz}\\[10pt]
+\textbf{Re-uploading}: $x$ enters again before every layer \hfill frequencies $0..12$ (13)\\[2pt]
+\begin{quantikz}[row sep=0.18cm, column sep=0.3cm]
+\lstick{$\ket0$} & \E{R_Y(\tilde x)}  & \B & \E{R_Y(\tilde x)}  & \B & \E{R_Y(\tilde x)}  & \B & \meter{} \\
+\lstick{$\ket0$} & \E{R_Y(-\tilde x)} &    & \E{R_Y(-\tilde x)} &    & \E{R_Y(-\tilde x)} &    &          \\
+\lstick{$\ket0$} & \E{R_Y(\tilde x)}  &    & \E{R_Y(\tilde x)}  &    & \E{R_Y(\tilde x)}  &    &          \\
+\lstick{$\ket0$} & \E{R_Y(-\tilde x)} &    & \E{R_Y(-\tilde x)} &    & \E{R_Y(-\tilde x)} &    &
+\end{quantikz}
+\end{tabular}
+\end{document}
