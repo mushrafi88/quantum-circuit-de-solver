@@ -18,5 +18,9 @@ dependencies = [
     "matplotlib>=3.7",
 ]
 
+[project.optional-dependencies]
+# notebooks/studies.ipynb:  uv sync --extra notebook  (or pip install -e ".[notebook]")
+notebook = ["jupyterlab>=4", "ipykernel>=6"]
+
 [tool.setuptools]
 packages = ["qoqpinn"]

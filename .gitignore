@@ -13,3 +13,10 @@ draft.pdf
 *.blg
 *.out
 *.synctex.gz
+.ipynb_checkpoints/
+main.pdf
+slides/slides.pdf
+*.nav
+*.snm
+*.toc
+*.vrb

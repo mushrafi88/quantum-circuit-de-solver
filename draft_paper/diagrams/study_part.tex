@@ -1,0 +1,30 @@
+% Baseline circuit with one part highlighted.  Build:
+%   for k in 1 2 3 5 6; do pdflatex -jobname=study_part$k "\def\hl{$k}\input{study_part.tex}"; done
+% \hl = 1 encoding, 2 rotations, 3 entangler, 4 read-out, 5 all gates (noise), 6 rotations + entangler
+\documentclass[border=4pt]{standalone}
+\usepackage{amsmath,amssymb,braket}
+\usepackage{tikz}
+\usetikzlibrary{quantikz2}
+\providecommand{\hl}{1}
+\tikzset{off/.style={dashed,rounded corners,inner xsep=2pt,draw=black!25,fill=white},
+         on/.style={dashed,rounded corners,inner xsep=2pt,draw=black,line width=1.2pt}}
+\tikzset{p1/.style={off},p2/.style={off},p3/.style={off},p4/.style={off}}
+\def\lA{\color{black!35}}\def\lB{\color{black!35}}\def\lC{\color{black!35}}\def\lD{\color{black!35}}
+\ifnum\hl=1 \tikzset{p1/.style={on,fill=orange!20}}\def\lA{\bfseries}\fi
+\ifnum\hl=2 \tikzset{p2/.style={on,fill=blue!12}}\def\lB{\bfseries}\fi
+\ifnum\hl=3 \tikzset{p3/.style={on,fill=green!15}}\def\lC{\bfseries}\fi
+\ifnum\hl=4 \tikzset{p4/.style={on,fill=violet!15}}\def\lD{\bfseries}\fi
+\ifnum\hl=5 \tikzset{p1/.style={on,fill=red!12},p2/.style={on,fill=red!12},p3/.style={on,fill=red!12}}%
+  \def\lA{\bfseries}\def\lB{\bfseries}\def\lC{\bfseries}\fi
+\ifnum\hl=6 \tikzset{p2/.style={on,fill=blue!12},p3/.style={on,fill=green!15}}\def\lB{\bfseries}\def\lC{\bfseries}\fi
+\begin{document}
+\begin{quantikz}[row sep=0.22cm, column sep=0.45cm]
+\lstick{$\ket{0}$} & \gate{R_Y(c_1x)}\gategroup[4,steps=1,style={p1},background,label style={label position=above,anchor=south}]{\small\shortstack{\lA 1\\\lA encoding}}
+ & \gate{\mathrm{Rot}}\gategroup[4,steps=4,style={draw=none,inner xsep=0pt},label style={label position=below,anchor=north,yshift=-0.15cm}]{\small repeated $L$ times}\gategroup[4,steps=1,style={p2},background,label style={label position=above,anchor=south}]{\small\shortstack{\lB 2\\\lB rotations}}
+ & \gate[2]{XX}\gategroup[4,steps=3,style={p3},background,label style={label position=above,anchor=south}]{\small\shortstack{\lC 3\\\lC entangler}}
+ & & & \meter{}\gategroup[1,steps=1,style={p4},background,label style={label position=above,anchor=south}]{\small\lD read-out} & \rstick{$\langle Z_0\rangle$} \\
+\lstick{$\ket{0}$} & \gate{R_Y(c_2x)} & \gate{\mathrm{Rot}} & & \gate[2]{XX} & & \\
+\lstick{$\ket{0}$} & \gate{R_Y(c_3x)} & \gate{\mathrm{Rot}} & & & \gate[2]{XX} & \\
+\lstick{$\ket{0}$} & \gate{R_Y(c_4x)} & \gate{\mathrm{Rot}} & & & &
+\end{quantikz}
+\end{document}

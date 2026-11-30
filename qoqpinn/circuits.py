@@ -108,6 +108,11 @@ _BODIES = {"ms": _ms, "hea": _hea, "reupload": _reupload, "trotter": _trotter}
 
 
 def init_weights(arch, n_qubits, n_layers=3, seed=0):
+    from . import variants
+    if isinstance(arch, variants.Variant):
+        return variants.init_weights(arch, n_qubits, n_layers, seed)
+    if isinstance(arch, variants.Noisy):
+        arch = "ms"
     rng = np.random.default_rng(seed)
     n, L = n_qubits, n_layers
     if arch == "hea":
@@ -136,6 +141,12 @@ def make_circuit(arch, n_qubits, interface="jax"):
 
 def make_model(arch, n_qubits, n_layers=3, interface="jax"):
     """``qnn(t, weights)`` with angles = coeffs * t."""
+    from . import variants
+    if isinstance(arch, variants.Variant):
+        return variants.make_model(arch, n_qubits, n_layers)
+    if isinstance(arch, variants.Noisy):
+        from .noise import noisy_model
+        return noisy_model("ms", n_qubits, n_layers, p1=arch.p2 / 10, p2=arch.p2, eps=arch.p2)
     circuit = make_circuit(arch, n_qubits, interface)
     coeffs = encoding_coeffs(arch, n_qubits, n_layers)
 

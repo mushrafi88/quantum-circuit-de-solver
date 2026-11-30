@@ -1,0 +1,13 @@
+\documentclass[border=4pt]{standalone}
+\usepackage{amsmath,amssymb,braket}
+\usepackage{tikz}
+\usetikzlibrary{quantikz2}
+% Two-input circuit for the heat equation: x and t re-uploaded before every layer.
+\begin{document}
+\begin{quantikz}[row sep=0.22cm, column sep=0.35cm]
+\lstick{$\ket{0}$} & \gate{R_Y(\tilde x)}\gategroup[4,steps=6,style={dashed,rounded corners,fill=blue!4,inner xsep=2pt},background,label style={label position=below,anchor=north,yshift=-0.2cm}]{repeated $L=5$ times} & \gate{R_X(\tilde t)} & \gate{\mathrm{Rot}} & \gate[2]{XX} & & & \meter{} & \rstick{$\langle Z_0\rangle\to u(x,t)$} \\
+\lstick{$\ket{0}$} & \gate{R_Y(\tilde x)} & \gate{R_X(\tilde t)} & \gate{\mathrm{Rot}} & & \gate[2]{XX} & & & \rstick[3]{\small not measured} \\
+\lstick{$\ket{0}$} & \gate{R_Y(\tilde x)} & \gate{R_X(\tilde t)} & \gate{\mathrm{Rot}} & & & \gate[2]{XX} & & \\
+\lstick{$\ket{0}$} & \gate{R_Y(\tilde x)} & \gate{R_X(\tilde t)} & \gate{\mathrm{Rot}} & & & & &
+\end{quantikz}
+\end{document}

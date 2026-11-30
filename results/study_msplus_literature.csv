@@ -1,0 +1,28 @@
+set,problem,held_out,model,seed,rel_l2,final_loss
+literature,kyriienko_ode,True,MS,0,0.4081411903798835,0.3397304194312604
+literature,kyriienko_ode,True,MS,1,0.417260597905044,0.3563826125163305
+literature,kyriienko_ode,True,MS,2,0.40262863342212085,0.345038754699694
+literature,hunout_spring,True,MS,0,0.410545771113699,0.031766113363940064
+literature,hunout_spring,True,MS,1,0.4105161753260295,0.032251238125819565
+literature,hunout_spring,True,MS,2,0.40965771691997543,0.031747177095821213
+literature,panichi_poisson,True,MS,0,0.011355024942705003,0.00010869496569296797
+literature,panichi_poisson,True,MS,1,0.04517067053952202,0.00022365309116374613
+literature,panichi_poisson,True,MS,2,0.0005410595376762426,2.9344142089722513e-07
+literature,kyriienko_ode,True,MS+ (re-upload),0,0.06391433917882393,0.013519630300270175
+literature,kyriienko_ode,True,MS+ (re-upload),1,0.24600364164130986,0.06367695987852116
+literature,kyriienko_ode,True,MS+ (re-upload),2,0.15885674037134107,0.036202669457767615
+literature,hunout_spring,True,MS+ (re-upload),0,0.030417669275822703,0.0009659900715688468
+literature,hunout_spring,True,MS+ (re-upload),1,0.012601544925761779,0.0009779641298677838
+literature,hunout_spring,True,MS+ (re-upload),2,0.01587300265607485,0.0011828185063095474
+literature,panichi_poisson,True,MS+ (re-upload),0,0.03175130565208048,7.471065727488222e-05
+literature,panichi_poisson,True,MS+ (re-upload),1,0.008683072087260548,0.00012671742310669604
+literature,panichi_poisson,True,MS+ (re-upload),2,0.018341244370969043,3.470843437256424e-05
+literature,kyriienko_ode,True,"MS+ (re-upload, exponential)",0,0.5650266072018121,0.09686723593484088
+literature,kyriienko_ode,True,"MS+ (re-upload, exponential)",1,1.1149819861532364,0.32008641856872183
+literature,kyriienko_ode,True,"MS+ (re-upload, exponential)",2,0.6695803206015409,0.1277210224274353
+literature,hunout_spring,True,"MS+ (re-upload, exponential)",0,0.03375354155005571,0.0011105347132135239
+literature,hunout_spring,True,"MS+ (re-upload, exponential)",1,0.012254380510945255,0.0006940342503170946
+literature,hunout_spring,True,"MS+ (re-upload, exponential)",2,0.04521214595252373,0.0013834417833114769
+literature,panichi_poisson,True,"MS+ (re-upload, exponential)",0,0.11352867393435057,0.00102865367316877
+literature,panichi_poisson,True,"MS+ (re-upload, exponential)",1,0.028865253038369194,0.0007339980110468279
+literature,panichi_poisson,True,"MS+ (re-upload, exponential)",2,0.03560855013916293,9.109563644191105e-05

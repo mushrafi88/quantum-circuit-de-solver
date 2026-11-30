@@ -1,0 +1,16 @@
+\documentclass[border=4pt]{standalone}
+\usepackage{amsmath,amssymb,braket}
+\usepackage{tikz}
+\usetikzlibrary{quantikz2}
+% Baseline MS circuit with the four parts the studies change.
+\begin{document}
+\begin{quantikz}[row sep=0.22cm, column sep=0.45cm]
+\lstick{$\ket{0}$} & \gate{R_Y(c_1x)}\gategroup[4,steps=1,style={dashed,rounded corners,fill=orange!12,inner xsep=2pt},background,label style={label position=above,anchor=south}]{\small\shortstack{\textbf{1}\\encoding}}
+ & \gate{\mathrm{Rot}}\gategroup[4,steps=4,style={draw=none,inner xsep=0pt},label style={label position=below,anchor=north,yshift=-0.15cm}]{\small repeated $L$ times}\gategroup[4,steps=1,style={dashed,rounded corners,fill=blue!8,inner xsep=2pt},background,label style={label position=above,anchor=south}]{\small\shortstack{\textbf{2}\\rotations}}
+ & \gate[2]{XX}\gategroup[4,steps=3,style={dashed,rounded corners,fill=green!10,inner xsep=2pt},background,label style={label position=above,anchor=south}]{\small\shortstack{\textbf{3}\\entangler}}
+ & & & \meter{}\gategroup[1,steps=1,style={dashed,rounded corners,draw=black!25,fill=white,inner xsep=2pt},background,label style={label position=above,anchor=south}]{\small read-out} & \rstick{$\langle Z_0\rangle$} \\
+\lstick{$\ket{0}$} & \gate{R_Y(c_2x)} & \gate{\mathrm{Rot}} & & \gate[2]{XX} & & \\
+\lstick{$\ket{0}$} & \gate{R_Y(c_3x)} & \gate{\mathrm{Rot}} & & & \gate[2]{XX} & \\
+\lstick{$\ket{0}$} & \gate{R_Y(c_4x)} & \gate{\mathrm{Rot}} & & & &
+\end{quantikz}
+\end{document}

@@ -1,0 +1,64 @@
+set,problem,held_out,model,seed,rel_l2,final_loss
+optics,rabi,False,MS,0,2.6109774169593022e-05,7.443027336714851e-09
+optics,rabi,False,MS,1,8.068099544573619e-10,1.729901918988657e-19
+optics,rabi,False,MS,2,1.1300616362918979e-08,2.936433946825681e-17
+optics,damped_rabi,False,MS,0,0.11030278123441511,0.009633023133642844
+optics,damped_rabi,False,MS,1,0.11030270529574011,0.009633023133615309
+optics,damped_rabi,False,MS,2,0.1103027052957402,0.00963302313361531
+optics,photon_decay,False,MS,0,0.02060795477819329,0.005535710909356485
+optics,photon_decay,False,MS,1,0.01615409953247051,0.004361724262508628
+optics,photon_decay,False,MS,2,0.016041627929056786,0.004348080153091029
+optics,two_photon_absorption,True,MS,0,0.04096825760720618,0.018299627474039848
+optics,two_photon_absorption,True,MS,1,0.03384921045464291,0.016413206525579503
+optics,two_photon_absorption,True,MS,2,0.03494466340430789,0.01657052636270695
+optics,hermite_gauss,True,MS,0,0.013105514748967453,0.00014968527184017663
+optics,hermite_gauss,True,MS,1,0.013105514427519423,0.00014968527184017606
+optics,hermite_gauss,True,MS,2,0.013105516388100286,0.0001496852718402595
+optics,kerr_oscillator,True,MS,0,0.2597072968053655,0.02678144609674332
+optics,kerr_oscillator,True,MS,1,0.25970729680536636,0.026781446096743274
+optics,kerr_oscillator,True,MS,2,0.25970697360577405,0.02678144610409324
+optics,nls_soliton,False,MS,0,0.016440434624341718,0.002025578423512285
+optics,nls_soliton,False,MS,1,0.016440434624341853,0.0020255784235122722
+optics,nls_soliton,False,MS,2,0.016440434624341794,0.0020255784235122696
+optics,rabi,False,MS+ (re-upload),0,0.0007241905187410267,3.6336891509129053e-06
+optics,rabi,False,MS+ (re-upload),1,8.987691219990012e-05,1.3745111510055858e-07
+optics,rabi,False,MS+ (re-upload),2,0.001423621553288707,9.699830893983294e-06
+optics,damped_rabi,False,MS+ (re-upload),0,0.0002757734336211641,4.283231340952686e-06
+optics,damped_rabi,False,MS+ (re-upload),1,0.00031035130393559614,8.292590561193356e-06
+optics,damped_rabi,False,MS+ (re-upload),2,0.0007005591634662788,6.5603313494663024e-06
+optics,photon_decay,False,MS+ (re-upload),0,0.008787120463895294,0.0013274414449815902
+optics,photon_decay,False,MS+ (re-upload),1,0.008667602131934746,0.0012240492118729591
+optics,photon_decay,False,MS+ (re-upload),2,0.01156559594601228,0.0020953600428707587
+optics,two_photon_absorption,True,MS+ (re-upload),0,0.02315874145816826,0.006487131176244311
+optics,two_photon_absorption,True,MS+ (re-upload),1,0.03223241129215963,0.00846371534953238
+optics,two_photon_absorption,True,MS+ (re-upload),2,0.025635111123749492,0.0077718480818328405
+optics,hermite_gauss,True,MS+ (re-upload),0,0.00600300665714829,8.191067091786532e-05
+optics,hermite_gauss,True,MS+ (re-upload),1,0.0038163731750301745,3.6320033108056286e-05
+optics,hermite_gauss,True,MS+ (re-upload),2,0.007312503901037929,8.079819508713215e-05
+optics,kerr_oscillator,True,MS+ (re-upload),0,0.0022474890996798656,9.440505145366194e-05
+optics,kerr_oscillator,True,MS+ (re-upload),1,0.0014160158773347997,0.00019686064547606765
+optics,kerr_oscillator,True,MS+ (re-upload),2,0.02666692503627081,0.001123266627380027
+optics,nls_soliton,False,MS+ (re-upload),0,0.0031546629015768387,9.292148337145945e-05
+optics,nls_soliton,False,MS+ (re-upload),1,0.006764656152532673,8.8801365345267e-05
+optics,nls_soliton,False,MS+ (re-upload),2,0.0019290221794604002,8.294505439761566e-05
+optics,rabi,False,"MS+ (re-upload, exponential)",0,0.002635262196933301,1.1718481549443259e-05
+optics,rabi,False,"MS+ (re-upload, exponential)",1,0.023780400064101915,0.00012862679843595357
+optics,rabi,False,"MS+ (re-upload, exponential)",2,0.0052559957721421266,5.786626902672348e-05
+optics,damped_rabi,False,"MS+ (re-upload, exponential)",0,0.0209273792842742,0.00023138329053129858
+optics,damped_rabi,False,"MS+ (re-upload, exponential)",1,0.0008809232069361167,2.8116098831870388e-05
+optics,damped_rabi,False,"MS+ (re-upload, exponential)",2,0.0009675474149214993,7.514004168005287e-06
+optics,photon_decay,False,"MS+ (re-upload, exponential)",0,0.005591218584975768,0.00037254174249689654
+optics,photon_decay,False,"MS+ (re-upload, exponential)",1,0.007032042796876558,0.00046950517151642595
+optics,photon_decay,False,"MS+ (re-upload, exponential)",2,0.007484852370375795,0.0005954274560959164
+optics,two_photon_absorption,True,"MS+ (re-upload, exponential)",0,0.015043875455357266,0.00201510332018366
+optics,two_photon_absorption,True,"MS+ (re-upload, exponential)",1,0.015916910427647007,0.0021451435007392556
+optics,two_photon_absorption,True,"MS+ (re-upload, exponential)",2,0.012762434151618486,0.0016333797768094225
+optics,hermite_gauss,True,"MS+ (re-upload, exponential)",0,0.004992401996778734,8.862588878416435e-05
+optics,hermite_gauss,True,"MS+ (re-upload, exponential)",1,0.006060029648587951,0.00010450011524588741
+optics,hermite_gauss,True,"MS+ (re-upload, exponential)",2,0.014586140284141668,0.0002533493899252393
+optics,kerr_oscillator,True,"MS+ (re-upload, exponential)",0,0.027577956676685993,0.0003432829068919564
+optics,kerr_oscillator,True,"MS+ (re-upload, exponential)",1,0.005605568976021894,0.0001306102741171125
+optics,kerr_oscillator,True,"MS+ (re-upload, exponential)",2,0.017270680457409197,0.0002835095695800077
+optics,nls_soliton,False,"MS+ (re-upload, exponential)",0,0.03176571640662089,0.00011625501356366745
+optics,nls_soliton,False,"MS+ (re-upload, exponential)",1,0.002987137301487564,2.6698201291412155e-06
+optics,nls_soliton,False,"MS+ (re-upload, exponential)",2,0.005782697421269296,1.0567758469537775e-05

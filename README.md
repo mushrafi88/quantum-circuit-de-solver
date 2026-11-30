@@ -11,6 +11,8 @@ source, figures, tables and diagrams are in `draft_paper/` .
 pip install -e .
 python scripts/optics_odes.py plot    # Figs. 3-5, Table 3 (drop "plot" to retrain)
 python scripts/literature.py plot     # Figs. 6-8
+python scripts/studies.py plot        # heat figure and the Studies section; compare -> comparison table
 python tests/test_core.py
-cd draft_paper && latexmk -pdf draft.tex   # diagrams: cd draft_paper/diagrams && pdflatex <name>.tex
+pip install -e ".[notebook]" && jupyter lab notebooks/studies.ipynb   # studies, figures inline
+cd draft_paper && latexmk -pdf main.tex   # final paper; draft.tex = submitted draft; diagrams: cd draft_paper/diagrams && pdflatex <name>.tex
 ```

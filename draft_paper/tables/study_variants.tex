@@ -1,0 +1,19 @@
+\begin{tabular}{lllrl}
+\toprule
+variant & part & change & params & frequencies (count) \\
+\midrule
+baseline (MS) & -- & $R_Y(\pm x)$ once, Rot, $XX$ chain, $\langle Z_0\rangle$ & 45 & 0--4 (5) \\
+angle, rescaled & 1 & input mapped to $[-\pi/2,\pi/2]$ & 45 & 0--4 (5) \\
+re-uploading & 1 & $R_Y(\pm x)$ before every layer & 45 & 0--12 (13) \\
+exponential & 1 & $R_Y(2^{w}x)$, $w=0..3$ & 45 & 0--15 (16) \\
+Chebyshev & 1 & $R_Y(2\arccos x)$ & 45 & 0--8 in $\arccos x$ (5) \\
+Chebyshev tower & 1 & $R_Y(2(w{+}1)\arccos x)$ & 45 & 0--20 in $\arccos x$ (11) \\
+frequencies 1,1,1,1 & 1 & $R_Y(x)$ on all qubits & 45 & 0--4 (5) \\
+frequencies 1,2,3,4 & 1 & $R_Y((w{+}1)x)$ & 45 & 0--10 (11) \\
+rotations $R_Y$ / $R_X$ only & 2 & one rotation per qubit instead of Rot & 21 & 0--4 (5) \\
+entangler CNOT / CZ & 3 & fixed CNOT or CZ chain & 36 & 0--4 (5) \\
+no entangler & 3 & no two-qubit gates & 36 & 0--4 (5) \\
+noise $p_2$ & all & depolarizing $p_2$ (2q), $p_2/10$ (1q), read-out flip $p_2$ & 45 & 0--4 (5) \\
+global observable & 4 & $\langle Z_0Z_1\cdots Z_{n-1}\rangle$ (gradient study) & 45 & 0--4 (5) \\
+\bottomrule
+\end{tabular}

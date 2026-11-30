@@ -1,0 +1,13 @@
+\documentclass[border=4pt]{standalone}
+\usepackage{amsmath,amssymb,braket}
+\usepackage{tikz}
+\usetikzlibrary{quantikz2}
+% Where the noise acts: a depolarizing channel D_p after every gate, on each wire it touches,
+% and a read-out flip with probability eps.  Two qubits, one layer shown.
+\newcommand{\D}[1]{\gate[style={fill=red!12,draw=red!70!black,dashed}]{\mathcal D_{#1}}}
+\begin{document}
+\begin{quantikz}[row sep=0.25cm, column sep=0.3cm]
+\lstick{$\ket{0}$} & \gate{R_Y(x)} & \D{p_1} & \gate{\mathrm{Rot}} & \D{p_1} & \gate[2]{XX} & \D{p_2} & \meter{} & \rstick{flip w.p.\ $\varepsilon$} \\
+\lstick{$\ket{0}$} & \gate{R_Y(-x)} & \D{p_1} & \gate{\mathrm{Rot}} & \D{p_1} & & \D{p_2} & &
+\end{quantikz}
+\end{document}
