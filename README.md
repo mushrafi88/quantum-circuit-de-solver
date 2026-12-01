@@ -14,5 +14,5 @@ python scripts/literature.py plot     # Figs. 6-8
 python scripts/studies.py plot        # heat figure and the Studies section; compare -> comparison table
 python tests/test_core.py
 pip install -e ".[notebook]" && jupyter lab notebooks/studies.ipynb   # studies, figures inline
-cd draft_paper && latexmk -pdf main.tex   # final paper; draft.tex = submitted draft; diagrams: cd draft_paper/diagrams && pdflatex <name>.tex
+cd draft_paper && latexmk -pdf main.tex   # paper; diagrams: cd draft_paper/diagrams && pdflatex <name>.tex
 ```

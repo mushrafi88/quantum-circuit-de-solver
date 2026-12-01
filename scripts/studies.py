@@ -305,7 +305,7 @@ def plot():
         save(fig, "fig_study_gates")
     ms_odes_figure()
     spectrum_figure()
-    spectrum_figure(("angle (project)", "re-uploading", "Chebyshev"), "fig_study_spectrum_short")
+    basis_figure()
     variant_table()
     part_tables()
     if list(RESULTS.glob("study_msplus_*.csv")):
@@ -394,6 +394,31 @@ def ms_odes_figure():
     axes.flat[-1].legend(h, l, loc="center", fontsize=9)
     fig.tight_layout()
     save(fig, "fig_ms_odes")
+
+
+def basis_figure(name="fig_study_spectrum_short"):
+    """Building blocks each encoding gives the circuit, on the rescaled input x~ in [-pi/2, pi/2]:
+    the output is a weighted sum of these curves (and the matching sines)."""
+    xt = np.linspace(-np.pi / 2, np.pi / 2, 400)
+    y = 0.95 * xt / (np.pi / 2)
+    panels = [
+        ("encode once", spectrum(MS), lambda k: np.cos(k * xt), r"$\cos\omega\tilde x$"),
+        ("re-uploading", spectrum(MS, 3), lambda k: np.cos(k * xt), r"$\cos\omega\tilde x$"),
+        ("Chebyshev", spectrum((1, 1, 1, 1), 1, True), lambda k: np.cos(k * np.arccos(y)), r"$T_k(y)$"),
+    ]
+    fig, axs = plt.subplots(1, 3, figsize=(6.6, 2.1), sharey=True)
+    for ax, (title, ks, f, lab) in zip(axs, panels):
+        for k in ks[:-1]:
+            ax.plot(xt, f(k), color=SERIES[0], lw=0.6, alpha=0.35)
+        ax.plot(xt, f(ks[-1]), color=SERIES[1], lw=1.4)
+        sym = "k" if title == "Chebyshev" else r"\omega"
+        ax.set_title(f"{title}: {len(ks)} curves\n{lab}, ${sym}={','.join(map(str, ks)) if len(ks) < 7 else f'0,1,...,{ks[-1]}'}$",
+                     fontsize=7)
+        ax.set_xlabel(r"$\tilde x$")
+        ax.set_xticks([-np.pi / 2, 0, np.pi / 2], [r"$-\pi/2$", "0", r"$\pi/2$"])
+        ax.grid(False)
+    axs[0].set_ylabel("building block")
+    save(fig, name)
 
 
 def spectrum_figure(keys=None, name="fig_study_spectrum"):

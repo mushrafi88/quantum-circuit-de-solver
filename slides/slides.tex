@@ -182,15 +182,13 @@ Each encoding gate $R_Y(c_w x)$ adds frequencies $\pm c_w$. The output is a Four
 f(x)=\sum_{\omega\in\Omega}a_\omega\,e^{i\omega x},\qquad
 \Omega=\Big\{\textstyle\sum_w c_w m_w,\ \ m_w\in\{-K,\dots,K\}\Big\}
 \]
-{\small $c_w$: coefficient on qubit $w$;\quad $K$: how many times $x$ is uploaded;\quad $a_\omega$: set by the trainable gates.}
-\vspace{0.4em}
-
-Example, our MS circuit: 4 qubits, $c_w=\pm1$, $K=1$ $\Rightarrow$ $\omega\in\{0,1,2,3,4\}$: 5 frequencies.
-
-\vspace{0.3em}
-\centering
-\includegraphics[width=0.55\textwidth]{figures/fig_study_spectrum_short.pdf}
+{\footnotesize $c_w$: coefficient on qubit $w$;\quad $K$: how many times $x$ is uploaded;\quad $a_\omega$: set by the trainable gates.}
 \vspace{0.2em}
+
+Our MS circuit: 4 qubits, $c_w=\pm1$, $K=1$ $\Rightarrow$ $\omega\in\{0,\dots,4\}$: 5 frequencies.
+
+\centering
+\includegraphics[width=0.68\textwidth]{figures/fig_study_spectrum_short.pdf}
 
 \raggedright
 $\Rightarrow$ The encoding decides \textbf{which} waves exist; training only decides \textbf{how much} of each.
