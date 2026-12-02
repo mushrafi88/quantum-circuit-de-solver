@@ -57,8 +57,7 @@ The equation $\mathcal N[u]=0$ and conditions $\mathcal B[u]=g$ form the loss:
 \[
 \mathcal L(\theta)=\frac1M\sum_m \mathcal N[u_\theta](x_m)^2
 +\frac1B\sum_b\big|\mathcal B[u_\theta](x_b)-g\big|^2
-\]
-No solution data is needed.\\[1em]
+\] \\ [5em]
 \src{Raissi, Perdikaris \& Karniadakis, J.\ Comput.\ Phys.\ (2019)}
 \column{0.4\textwidth}
 \centering
@@ -92,44 +91,65 @@ Enough frequencies approximate any smooth function, so the circuit can replace t
 
 \begin{frame}{Quantum PINN}
 \centering
-\includegraphics[width=0.72\textwidth]{diagrams/qpinn_workflow.pdf}
-\vspace{1em}
+\includegraphics[width=0.9\textwidth]{diagrams/qpinn_workflow.pdf}
+\vspace{0.3em}
 
 \raggedright
-Read-out $u_\theta=\ell+\tfrac{h-\ell}{2}(1+f)$ maps $f\in[-1,1]$ to the solution range.
-The circuit runs on the quantum device; loss and optimizer are classical.\\[0.5em]
 \src{Kyriienko, Paine \& Elfving, PRA (2021)}
 \end{frame}
 
 \begin{frame}{Derivatives on hardware: parameter shift}
-For a rotation gate $e^{-i\phi P/2}$, the derivative is exact from two circuit runs:
+\definecolor{fdred}{HTML}{EB6834}\definecolor{psgreen}{HTML}{2E7D32}
+\begin{center}
+\begin{minipage}{0.38\textwidth}\centering
+$\displaystyle\color{fdred}f'(\phi)\approx\frac{f(\phi+h)-f(\phi)}{h}$
+\end{minipage}%
+\begin{minipage}{0.38\textwidth}\centering
+$\displaystyle\color{psgreen}f'(\phi)=\frac{f(\phi+\frac\pi2)-f(\phi-\frac\pi2)}{2}$
+\end{minipage}\\[0.3em]
+\includegraphics[width=0.76\textwidth]{figures/fig_param_shift.pdf}
+\end{center}
 \[
-\partial_\phi f=\tfrac12\big[f(\phi+\tfrac\pi2)-f(\phi-\tfrac\pi2)\big]
-\]
-\vspace{0.3em}
-The input enters as $\phi_w=c_w x$, so by the chain rule
-\[
+\phi_w=c_wx\ \Rightarrow\ 
 u'=a\sum_w c_w\,\partial_{\phi_w}f,\qquad
 u''=a\sum_{w,v}c_wc_v\,\partial_{\phi_w}\partial_{\phi_v}f
 \]
-\vspace{0.3em}
-The same rule gives $\partial\mathcal L/\partial\theta$ for training.
-Our simulations use exact statevectors with autodiff (same values).\\[1em]
 \src{Mitarai \emph{et al.}, PRA (2018); Schuld \emph{et al.}, PRA (2019)}
 \end{frame}
 
-\begin{frame}{Our circuit and the test problems}
-\begin{columns}[c]
-\column{0.4\textwidth}
+\begin{frame}{Our circuit: M{\o}lmer--S{\o}rensen (MS)}
 \centering
-\includegraphics[width=\linewidth]{diagrams/ms.pdf}
-\column{0.56\textwidth}
-\small MS circuit: input encoded as $R_Y(\pm x)$, then $L=3$ layers of general rotations (Rot) and M{\o}lmer--S{\o}rensen $XX$ gates (native to trapped ions). Read-out $\braket{Z_0}$. 4 qubits, 45 weights.
+\includegraphics[width=0.66\textwidth]{diagrams/ms.pdf}
+\vspace{0.4em}
+
+\begin{columns}[c]
+\column{0.5\textwidth}
+\small
+\begin{itemize}\setlength{\itemsep}{0.35em}
+\item $\mathrm{Rot}=R_Z(\gamma)R_Y(\beta)R_Z(\alpha)$
+\item $XX(\vartheta)$: M{\o}lmer--S{\o}rensen gate
+\item $L=3$, 4 qubits, 45 weights
+\end{itemize}
+\column{0.46\textwidth}
+\footnotesize
+\[
+XX(\vartheta)=e^{-i\frac\vartheta2X\otimes X}=
+\begin{pmatrix}
+c&0&0&-is\\
+0&c&-is&0\\
+0&-is&c&0\\
+-is&0&0&c
+\end{pmatrix}
+\]
+\centering $c=\cos\frac\vartheta2,\ s=\sin\frac\vartheta2$;\quad $\vartheta=\frac\pi2$: $\ket{00}\to\frac{\ket{00}-i\ket{11}}{\sqrt2}$
 \end{columns}
-\vspace{0.6em}
-\centering\footnotesize
+\end{frame}
+
+\begin{frame}{The test problems: seven optics ODEs}
+\vspace{0.5em}
+\centering\small
 \renewcommand{\arraystretch}{1.3}
-\resizebox{0.95\textwidth}{!}{\begin{tabular}{@{}llllc@{}}
+\resizebox{\textwidth}{!}{\begin{tabular}{@{}llllc@{}}
 \toprule
 physical system & equation & conditions & window & exact solution\\
 \midrule
@@ -142,38 +162,33 @@ Kerr oscillator & $x''+x+x^3=0$ & $x(0)=1,\ x'(0)=0$ & $[0,5]$ & $\mathrm{cn}\bi
 NLS soliton & $u''-u+2u^3=0$ & $u(0)=1,\ u(\pm3)=\mathrm{sech}\,3$ & $[-3,3]$ & $\mathrm{sech}\,x$\\
 \bottomrule
 \end{tabular}}\\[0.2em]
-{\tiny $\gamma=0.2$, $P_{ss}=1/(2(1+\gamma^2))$. Linear and nonlinear, first and second order, initial- and boundary-value problems.}
+{\footnotesize $\gamma=0.2$, $P_{ss}=1/(2(1+\gamma^2))$.}
 \end{frame}
 
 \begin{frame}{Does it work? Seven optics ODEs}
 \centering
-\includegraphics[width=0.85\textwidth]{figures/fig_ms_odes.pdf}
+\includegraphics[width=0.95\textwidth]{figures/fig_ms_odes.pdf}
 \vspace{0.4em}
 
 \raggedright
-$\Rightarrow$ Rabi to $10^{-9}$; photon decay, Hermite--Gauss, NLS around $10^{-2}$.
-Damped Rabi and Kerr stay at $10^{-1}$: why? $\to$ the encoding.
 \end{frame}
 
-\begin{frame}{Encoding: how $x$ enters the circuit (one qubit)}
-\begin{columns}[c]
-\column{0.36\textwidth}
-\includegraphics[width=\linewidth]{diagrams/study_part1.pdf}
-\column{0.6\textwidth}
-The encoding is how the input $x$ (time or position) enters the circuit: as a \textbf{rotation angle}.
-\[
-R_Y(x)=\begin{pmatrix}\cos\frac x2 & -\sin\frac x2\\[2pt] \sin\frac x2 & \cos\frac x2\end{pmatrix}
-\]
-\end{columns}
-\vspace{0.6em}
-One qubit, start in $\ket0$, rotate by $x$, measure $Z$:
-\[
-R_Y(x)\ket0=\cos\tfrac x2\ket0+\sin\tfrac x2\ket1
-\quad\Rightarrow\quad
-\braket{Z}=\cos^2\tfrac x2-\sin^2\tfrac x2=\cos x
-\]
-Add trainable gates after it: $\braket{Z}=a+b\cos x+c\sin x$, with $a,b,c$ set by the weights.\\[0.6em]
-$\Rightarrow$ One qubit, one rotation: the circuit can only make waves of \textbf{frequency 1}.
+\begin{frame}{Depth: when does training stop improving?}
+\centering
+\includegraphics[width=0.95\textwidth]{figures/fig_study_depth.pdf}
+\vspace{2em}
+
+Loss stops improving after 300-500 steps.
+
+\end{frame}
+
+\begin{frame}{Changing one part of the circuit at a time}
+\centering
+\includegraphics[width=0.95\textwidth]{diagrams/study_slots.pdf}
+\vspace{1em}
+
+\raggedright
+Tested on four problems: Rabi, photon decay, damped Rabi, NLS soliton .
 \end{frame}
 
 \begin{frame}{Encoding: more rotations, more frequencies}
@@ -191,62 +206,78 @@ Our MS circuit: 4 qubits, $c_w=\pm1$, $K=1$ $\Rightarrow$ $\omega\in\{0,\dots,4\
 \includegraphics[width=0.68\textwidth]{figures/fig_study_spectrum_short.pdf}
 
 \raggedright
-$\Rightarrow$ The encoding decides \textbf{which} waves exist; training only decides \textbf{how much} of each.
+$\Rightarrow$ The encoding decides \textbf{which} frequencies exist; training decides \textbf{how much} of each to use.
 \end{frame}
 
 \begin{frame}{Encoding: re-uploading the input}
 \centering
-\includegraphics[width=0.68\textwidth]{diagrams/encode_compare.pdf}
+\includegraphics[width=0.9\textwidth]{diagrams/encode_compare.pdf}
 \vspace{0.6em}
 
-\raggedright
-Same gates, same number of weights (45). Only difference: $x$ enters before \emph{every} layer.\\[0.3em]
-Each upload adds another $\pm1$ per qubit: 4 qubits $\times$ 3 uploads $\Rightarrow$ frequencies up to 12 instead of 4.
 \end{frame}
 
 \begin{frame}{Encoding: what changes when we change it}
-\small Same circuit body; only how $x$ enters changes.
-Rescaling: $\tilde x=\pi\frac{x-x_0}{x_1-x_0}-\frac\pi2$ maps every window onto length $\pi$.
-Chebyshev: $\cos(k\arccos y)=T_k(y)$, polynomials instead of waves.
-\vspace{0.6em}
-
-\centering\scriptsize
-\resizebox{0.95\textwidth}{!}{\input{../draft_paper/tables/part1_short.tex}}\\[0.2em]
-{\tiny median relative $L^2$ error, 3 seeds; bold: $\ge3\times$ better than baseline}
-\vspace{0.8em}
-
-\raggedright\normalsize
-$\Rightarrow$ Encoding has the biggest effect: damped Rabi $0.1\to3\times10^{-4}$ (re-uploading, 13 frequencies). Chebyshev polynomials do worse than waves here.
+\vspace{0.5em}
+\renewcommand{\arraystretch}{2.1}
+\begin{tabular}{@{}l@{\quad}l@{\quad}l@{}}
+\textbf{angle} (baseline) & $R_Y(\pm x)$, once & $\omega\in\{0,\dots,4\}$\\
+\textbf{rescaled} & $R_Y(\pm\tilde x)$, once,\ \ $\tilde x=\pi\dfrac{x-x_0}{x_1-x_0}-\dfrac\pi2$ & $\omega\in\{0,\dots,4\}$ in $\tilde x$\\
+\textbf{re-uploading} & $R_Y(\pm\tilde x)$ before each of $L=3$ layers & $\omega\in\{0,\dots,12\}$\\
+\textbf{Chebyshev} & $R_Y(2\arccos y)$,\ \ $y=0.95\,\tilde x/(\pi/2)$ & $T_k(y)=\cos(k\arccos y)$
+\end{tabular}
 \end{frame}
 
 \begin{frame}{Encoding: what the error looks like}
-\centering
-\includegraphics[width=0.46\textwidth]{figures/fig_study_curves_short.pdf}
-\vspace{0.4em}
-
-\raggedright
-Damped Rabi with each encoding. Baseline and Chebyshev miss the shape; rescaled and re-uploading lie on the exact curve.
+\begin{columns}[t]
+\column{0.48\textwidth}\centering
+damped Rabi\\[0.2em]
+\includegraphics[width=\linewidth]{figures/fig_study_curves_short.pdf}
+\column{0.48\textwidth}\centering
+NLS soliton\\[0.2em]
+\includegraphics[width=\linewidth]{figures/fig_study_curves_short_nls.pdf}
+\end{columns}
 \end{frame}
 
-\begin{frame}{Noise: how we add it and what it does}
+\begin{frame}{Rotation gates and entangler}
 \begin{columns}[c]
-\column{0.5\textwidth}
-\includegraphics[width=\linewidth]{diagrams/noise_model.pdf}
-\column{0.46\textwidth}
-\small After every gate, a \textbf{depolarizing channel}:
-\[
-\mathcal D_p(\rho)=(1-p)\rho+\tfrac p3\big(X\rho X+Y\rho Y+Z\rho Z\big)
-\]
-$p_2$ on two-qubit gates, $p_2/10$ on one-qubit gates; read-out flipped with probability $p_2$.
-\end{columns}
-\vspace{0.2em}
+\column{0.3\textwidth}
+\includegraphics[width=\linewidth]{diagrams/study_part6.pdf}\\[0.6em]
+\small
+\textbf{2 rotations}\\[0.2em]
+$R_Z(\gamma)R_Y(\beta)R_Z(\alpha)$\\
+$\quad\to\ R_Y(\beta)$ or $R_X(\beta)$\\[0.6em]
+\textbf{3 entangler}\\[0.2em]
+$XX(\vartheta)=e^{-i\frac\vartheta2X\otimes X}$\\
+$\quad\to\ \mathrm{CNOT},\ \mathrm{CZ}$, or none
+\column{0.68\textwidth}
 \centering
-\includegraphics[width=0.74\textwidth]{figures/fig_study_noise_curves.pdf}
-\vspace{0.1em}
+\includegraphics[width=\linewidth]{figures/fig_study_gates_bars.pdf}\\
+{\tiny bars: median of 3 seeds; whiskers: best and worst seed}
+\end{columns}
+\small
+\end{frame}
+
+\begin{frame}{Noise: how we add it}
+\centering
+\includegraphics[width=0.95\textwidth]{diagrams/noise_model.pdf}
+\vspace{1.2em}
+
+After every gate, a \textbf{depolarizing channel}:
+\[
+\mathcal D_p(\rho)=(1-p)\,\rho+\frac p3\big(X\rho X+Y\rho Y+Z\rho Z\big)
+\]
+\vspace{0.3em}
+$p=p_2$ after two-qubit gates,\qquad $p=p_2/10$ after one-qubit gates\\[0.4em]
+read-out flipped with probability $\varepsilon=p_2$:\quad $\braket{Z_0}\to(1-2p_2)\braket{Z_0}$
+\end{frame}
+
+\begin{frame}{Noise on all seven ODEs}
+\centering
+\includegraphics[width=0.95\textwidth]{figures/fig_study_noise_all.pdf}
+\vspace{0.4em}
 
 \raggedright\small
-$\Rightarrow$ Trained without noise: $\braket{Z_0}$ shrinks, the curve is squeezed, error $10^{-8}\to5\times10^{-2}$.
-Trained \emph{with} the device's noise: the weights stretch it back, error $9\times10^{-7}$.
+
 \end{frame}
 
 \begin{frame}{A PDE: the heat equation}
@@ -261,9 +292,6 @@ T(x,0)=\tfrac12e^{-(x+\pi/8)^2/0.4},\quad T(\pm\tfrac\pi2,t)=0
 \column{0.45\textwidth}
 \small
 \textbf{Two inputs:} $\tilde x=x$, $\tilde t=2\pi t-\tfrac\pi2$, re-uploaded every layer.\\[0.4em]
-\textbf{Two axes:} $R_Y(\tilde x)$ then $R_X(\tilde t)$. Same axis would only see $x+t$: $R_Y(\tilde x)R_Y(\tilde t)=R_Y(\tilde x+\tilde t)$.\\[0.4em]
-\textbf{One qubit:} $\braket{Z}=\cos\tilde x\cos\tilde t$.\\[0.4em]
-\textbf{Derivatives} $u_t,u_{xx}$: chain rule + parameter shift through the gates.
 \end{columns}
 \vspace{0.2em}
 {\small\[
@@ -273,6 +301,11 @@ T(x,0)=\tfrac12e^{-(x+\pi/8)^2/0.4},\quad T(\pm\tfrac\pi2,t)=0
 \]}
 \end{frame}
 
+\begin{frame}{The heat equation: where the loss is evaluated}
+\centering
+\includegraphics[width=0.55\textwidth]{figures/fig_heat_points.pdf}
+\end{frame}
+
 \begin{frame}{The heat equation: result}
 \centering
 \includegraphics[width=0.62\textwidth]{figures/fig_main_heat.pdf}
@@ -280,16 +313,15 @@ T(x,0)=\tfrac12e^{-(x+\pi/8)^2/0.4},\quad T(\pm\tfrac\pi2,t)=0
 
 \raggedright
 4 qubits, $L=5$ layers (75 weights), 6000 Adam steps. Exact reference: Fourier-sine series.\\[0.3em]
-$\Rightarrow$ Median relative error $0.061$ over 3 seeds (3 layers, 2000 steps: $0.106$).
 \end{frame}
 
 \begin{frame}{Takeaways}
 \begin{itemize}\setlength{\itemsep}{0.9em}
 \item A parameterized quantum circuit is a Fourier series in its input, so it can be trained like a PINN to solve differential equations.
-\item Derivatives come from the circuit itself (parameter shift), so the equation can be put directly into the loss.
-\item \alert{The encoding decides what the circuit can learn}: more or better-placed frequencies take damped Rabi from $10^{-1}$ to $3\times10^{-4}$.
-\item Noise squeezes the output; training with the device's noise restores the accuracy.
-\item The same approach solves a PDE (heat equation) with two inputs.
+\item Derivatives come from the circuit itself (parameter shift), so the equation can be put directly into the loss function.
+\item The encoding decides what the circuit can learn
+\item Noise can effect the output but training with the device's noise restores the accuracy.
+\item The same approach and findings can be used for PDE's as well.
 \end{itemize}
 \end{frame}
 
@@ -299,15 +331,6 @@ $\Rightarrow$ Median relative error $0.061$ over 3 seeds (3 layers, 2000 steps: 
 
 % ---------------------------------------------------------------- backup
 \appendix
-\begin{frame}{Backup: noise on all seven ODEs}
-\centering
-\includegraphics[width=0.85\textwidth]{figures/fig_study_noise_all.pdf}
-\vspace{0.4em}
-
-\raggedright\small
-Device noise $p_2=10^{-2}$. Training with the noise restores the noise-free accuracy on 5 of 7 (Rabi, photon decay, two-photon absorption, Hermite--Gauss, NLS). Damped Rabi and Kerr are limited by the encoding, not by noise.
-\end{frame}
-
 \begin{frame}{Backup: Circuit architecture: four families}
 \begin{columns}[t]
 \column{0.48\textwidth}
@@ -338,47 +361,6 @@ The MS circuit is best on 6 of 7 problems and solves Rabi to $10^{-8}$.\\[0.4em]
 Kerr and damped Rabi stay hard: they need frequencies the circuit does not have.
 \end{frame}
 
-\begin{frame}{Backup: Depth: when does training stop improving?}
-\centering
-\includegraphics[width=0.85\textwidth]{figures/fig_study_depth.pdf}
-\vspace{0.6em}
-
-\raggedright
-What we change: the number of layers $L=1,2,3,4,6,8$.\\[0.4em]
-$\Rightarrow$ Loss stops improving after 300--500 steps ($L\ge2$); error is flat beyond 3 layers. Layers add weights, not frequencies. So what else can we change? $\to$ the studies.
-\end{frame}
-
-\begin{frame}{Backup: the studies, one part at a time}
-\centering
-\includegraphics[width=0.62\textwidth]{diagrams/study_slots.pdf}
-\vspace{1em}
-
-\raggedright
-Baseline: MS circuit, 4 qubits, 3 layers, 3 seeds. We change \textbf{one} part at a time, in order:
-\textbf{1} encoding $\to$ \textbf{2} rotations $\to$ \textbf{3} entangler $\to$ noise on all gates.\\[0.4em]
-Four problems: Rabi (periodic), photon decay (monotone), damped Rabi, NLS soliton (localized).
-\end{frame}
-
-\begin{frame}{Backup: Parts 2 and 3: rotation gates and entangler}
-\begin{columns}[c]
-\column{0.34\textwidth}
-\includegraphics[width=\linewidth]{diagrams/study_part6.pdf}
-\column{0.62\textwidth}
-\small
-\textbf{2 rotations:} Rot $=R_ZR_YR_Z$ (any rotation) vs.\ one fixed axis.\\[0.2em]
-\textbf{3 entangler:} trainable $XX(\vartheta)$ vs.\ fixed CNOT, CZ, or none.
-\end{columns}
-\vspace{0.3em}
-\centering\scriptsize
-\resizebox{0.7\textwidth}{!}{\input{../draft_paper/tables/part2.tex}}\\[0.4em]
-\resizebox{0.7\textwidth}{!}{\input{../draft_paper/tables/part3.tex}}\\
-{\tiny median relative $L^2$ error, 3 seeds; bold: $\ge3\times$ better than baseline}
-\vspace{0.3em}
-
-\raggedright\small
-$\Rightarrow$ Entangler type matters little. Removing it, or using one rotation axis: photon decay $26$--$34\times$, NLS $8\times$ worse. Rabi (one cosine) gets better.
-\end{frame}
-
 \begin{frame}{Backup: Literature benchmarks: ODEs}
 \centering
 \includegraphics[width=0.85\textwidth]{figures/fig_literature_odes_qubit.pdf}
@@ -389,16 +371,6 @@ $u'+\lambda u(\kappa+\tan\lambda x)=0$ \src{(Kyriienko \emph{et al.})},\quad
 $u''+u'+u=0$ \src{(Hunout \emph{et al.})},\quad
 $u''+\sin4x=0$ \src{(Panichi \emph{et al.})}\\[0.4em]
 Same circuits, input rescaled, conditions weighted $10\times$.
-\end{frame}
-
-\begin{frame}{Backup: Comparison with published results}
-\centering\scriptsize\setlength{\tabcolsep}{3pt}
-\resizebox{\textwidth}{!}{\input{../draft_paper/tables/compare_published_slides.tex}}
-\vspace{1.5em}
-
-\raggedright\normalsize
-Each paper's own metric; ours is the lowest-training-loss seed.\\[0.4em]
-Poisson: best seed $4.5\times$ below published. Mass-spring: at or below. Heat: within $1.2\times$.
 \end{frame}
 
 \begin{frame}{Backup: Heat equation: how $x$ and $t$ enter the circuit}
@@ -449,11 +421,6 @@ T(x,0)=\tfrac12e^{-(x+\pi/8)^2/0.4},\quad T(\pm\tfrac\pi2,t)=0
 \src{Panichi \emph{et al.}\ (2026)}
 \end{frame}
 
-\begin{frame}{Backup: heat equation, where the loss is evaluated}
-\centering
-\includegraphics[width=0.55\textwidth]{figures/fig_heat_points.pdf}
-\end{frame}
-
 \begin{frame}{Backup: how many circuit runs does parameter shift need?}
 Shift rules for one encoding gate (first, mixed, and repeated second derivative):
 \[
@@ -496,14 +463,6 @@ Our simulations use exact expectations and autodiff instead.
 \centering
 \includegraphics[width=0.8\textwidth]{figures/fig_pointwise_error_qubit.pdf}\\[0.5em]
 \raggedright\small $|u_\theta-u_{\rm exact}|$ for the curves of the seven optics ODEs.
-\end{frame}
-
-\begin{frame}{Backup: all study variants}
-\centering\scriptsize\setlength{\tabcolsep}{4pt}
-\resizebox{\textwidth}{!}{\input{../draft_paper/tables/study_variants.tex}}
-\vspace{0.8em}
-
-\raggedright\small Part: 1 encoding, 2 rotations, 3 entangler. Frequencies: Fourier frequencies available (count).
 \end{frame}
 
 \begin{frame}{Backup: why not more qubits?}

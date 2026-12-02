@@ -306,6 +306,9 @@ def plot():
     ms_odes_figure()
     spectrum_figure()
     basis_figure()
+    encoding_bars_figure()
+    gates_bars_figure()
+    param_shift_figure()
     variant_table()
     part_tables()
     if list(RESULTS.glob("study_msplus_*.csv")):
@@ -313,6 +316,7 @@ def plot():
     if (RESULTS / "study_encoding.npz").exists():
         curves_figure()
         curves_figure(labels=SLIDE_ENCODINGS, out="fig_study_curves_short")
+        curves_figure("nls_soliton", SLIDE_ENCODINGS, "fig_study_curves_short_nls", "x", "u(x)")
     if (RESULTS / "study_noise.csv").exists():
         noise_figure()
     if (RESULTS / "study_noise_curves.npz").exists():
@@ -396,6 +400,79 @@ def ms_odes_figure():
     save(fig, "fig_ms_odes")
 
 
+def param_shift_figure(name="fig_param_shift"):
+    """Finite difference vs parameter shift on f(phi) = <Z> after a rotation, a sinusoid in phi."""
+    phi = np.linspace(-np.pi, 2 * np.pi, 400)
+    f = lambda p: 0.15 + 0.7 * np.cos(p - 1.9)
+    df = lambda p: -0.7 * np.sin(p - 1.9)
+    p0, h = 0.75, 0.45
+    fig, axs = plt.subplots(1, 2, figsize=(7.0, 2.6), sharey=True)
+    for ax in axs:
+        ax.plot(phi, f(phi), color="0.2", lw=1.2)
+        ax.set_xticks([]); ax.set_yticks([]); ax.grid(False)
+        ax.set_ylim(-0.75, 1.15); ax.set_xlabel(r"gate angle $\phi$", fontsize=12)
+    ax = axs[0]
+    red = SERIES[1]
+    ax.plot([p0, p0 + h], [f(p0), f(p0 + h)], "o-", color=red, ms=6, lw=2)
+    for q, lab, ha in ((p0, r"$\phi$ ", "right"), (p0 + h, r" $\phi{+}h$", "left")):
+        ax.plot([q, q], [-0.75, f(q)], ":", color="0.5", lw=0.8)
+        ax.text(q, -0.72, lab, ha=ha, va="bottom", fontsize=12)
+    ax = axs[1]
+    grn = "#2e7d32"
+    for q, lab, ha in ((p0 - np.pi / 2, r"$\phi-\pi/2$ ", "right"), (p0 + np.pi / 2, r" $\phi+\pi/2$", "left")):
+        ax.plot([q, q], [-0.75, f(q)], ":", color="0.5", lw=0.8)
+        ax.plot(q, f(q), "o", color=grn, ms=7)
+        ax.text(q, -0.72, lab, ha=ha, va="bottom", fontsize=12)
+    t = np.linspace(p0 - 0.9, p0 + 0.9, 2)
+    ax.plot(t, f(p0) + df(p0) * (t - p0), color=grn, lw=2)
+    ax.plot(p0, f(p0), "o", color="white", mec=grn, ms=6)
+    ax.plot([p0, p0], [-0.75, f(p0)], ":", color="0.5", lw=0.8)
+    ax.text(p0, -0.72, r"$\phi$", ha="center", va="bottom", fontsize=12)
+    save(fig, name)
+
+
+_PNAMES = {"rabi": "Rabi", "photon_decay": "photon decay", "damped_rabi": "damped Rabi", "nls_soliton": "NLS soliton"}
+
+
+def _bars(ax, d, models, colors, legend_y=1.15):
+    """Median error per model and problem (bars), seed range (whiskers), log scale."""
+    w = 0.8 / len(models)
+    for k, ((m, lab), c) in enumerate(zip(models.items(), colors)):
+        g = d[d.model == m].groupby("problem").rel_l2
+        med, lo, hi = (np.array([getattr(g, f)()[p] for p in TARGETS]) for f in ("median", "min", "max"))
+        x = np.arange(len(TARGETS)) + (k - (len(models) - 1) / 2) * w
+        ax.bar(x, med, w, color=c, label=lab, zorder=2)
+        ax.errorbar(x, med, yerr=[med - lo, hi - med], fmt="none", ecolor="0.25", lw=0.8, capsize=2, zorder=3)
+    ax.set_yscale("log")
+    ax.set_xticks(range(len(TARGETS)), [_PNAMES[p] for p in TARGETS])
+    ax.set_ylabel(r"relative $L^2$ error", fontsize=8)
+    ax.grid(axis="x", visible=False)
+    ax.legend(ncol=len(models), fontsize=8, loc="upper center", bbox_to_anchor=(0.5, legend_y), frameon=False)
+
+
+def encoding_bars_figure(name="fig_study_encoding_bars"):
+    """Slides: the four encodings."""
+    fig, ax = plt.subplots(figsize=(7.0, 3.0))
+    _bars(ax, pd.read_csv(RESULTS / "study_encoding.csv"),
+          {"angle (project)": "angle (baseline)", "angle, rescaled": "rescaled input",
+           "re-uploading": "re-uploading", "Chebyshev": "Chebyshev"},
+          ["0.6", SERIES[0], SERIES[2], SERIES[1]])
+    save(fig, name)
+
+
+def gates_bars_figure(name="fig_study_gates_bars"):
+    """Slides: rotation gates (top) and entangler (bottom)."""
+    d = pd.read_csv(RESULTS / "study_gates.csv")
+    B = "MS (XX, Rot, +-1)"
+    fig, (a, b) = plt.subplots(2, 1, figsize=(7.0, 4.6))
+    _bars(a, d, {B: r"Rot $=R_ZR_YR_Z$ (baseline)", "rotations RY only": r"$R_Y$ only",
+                 "rotations RX only": r"$R_X$ only"}, ["0.6", SERIES[0], SERIES[2]], 1.2)
+    _bars(b, d, {B: r"$XX(\vartheta)$ (baseline)", "entangler CNOT": "CNOT", "entangler CZ": "CZ",
+                 "no entangler": "none"}, ["0.6", SERIES[0], SERIES[2], SERIES[1]], 1.2)
+    fig.tight_layout(h_pad=2.0)
+    save(fig, name)
+
+
 def basis_figure(name="fig_study_spectrum_short"):
     """Building blocks each encoding gives the circuit, on the rescaled input x~ in [-pi/2, pi/2]:
     the output is a weighted sum of these curves (and the matching sines)."""
@@ -464,7 +541,7 @@ def variant_table():
         + "\n\\bottomrule\n\\end{tabular}\n")
 
 
-def curves_figure(name="damped_rabi", labels=None, out="fig_study_curves"):
+def curves_figure(name="damped_rabi", labels=None, out="fig_study_curves", xlab="t", ylab="P(t)"):
     st, d = np.load(RESULTS / "study_encoding.npz"), pd.read_csv(RESULTS / "study_encoding.csv")
     t, ex = st[f"{name}__t"], st[f"{name}__exact"]
     labels = list(labels or ENCODINGS)
@@ -476,9 +553,9 @@ def curves_figure(name="damped_rabi", labels=None, out="fig_study_curves"):
         ax.plot(t, st[f"{name}__{label}__{int(r.seed)}__u"], color=SERIES[1], lw=1.4, ls="--", label="circuit")
         ax.set_title(f"{label}\nerror {_fmt(r.rel_l2)}", fontsize=8)
     for ax in axes[1]:
-        ax.set_xlabel("t")
+        ax.set_xlabel(xlab)
     for ax in axes[:, 0]:
-        ax.set_ylabel("P(t)")
+        ax.set_ylabel(ylab)
     axes[0, 0].legend(fontsize=7)
     fig.tight_layout()
     save(fig, out)
